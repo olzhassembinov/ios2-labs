@@ -1,0 +1,41 @@
+┌─────────────────────────────────────────────┐
+│                  Shell App                   │
+│         (navigation, home grid, DI)          │
+└──────────┬──────────────────────┬────────────┘
+           │                      │
+           ▼                      ▼
+┌──────────────────┐   ┌──────────────────────┐
+│  Shared Services │   │    Module Router      │
+│  Auth · Network  │   │  registry · deep link │
+│  Analytics · DB  │   │  handling · feature   │
+│                  │   │  flags                │
+└──────────┬───────┘   └──────────┬────────────┘
+           │                      │
+           ▼                      ▼
+┌──────────────────────────────────────────────┐
+│                   Modules                    │
+│  ┌──────────┐  ┌────────┐  ┌──────────────┐  │
+│  │ Payments │  │  Chat  │  │     Maps     │  │
+│  └──────────┘  └────────┘  └──────────────┘  │
+│  ┌──────────┐  ┌────────┐  ┌──────────────┐  │
+│  │Commerce  │  │ Rides  │  │   Loyalty    │  │
+│  └──────────┘  └────────┘  └──────────────┘  │
+│         (no module imports another)          │
+└──────────────────────────────────────────────┘
+
+AppDelegate
+    └── ModuleRouter.register(PaymentsModule())
+            └── PaymentsModule.register(in: DIContainer)
+                    └── DIContainer stores PaymentService factory
+
+User taps "Payments" tile
+    └── ModuleTileView.onTapGesture → activeModuleID = "com.superapp.payments"
+            └── .sheet presents ModuleSheetView
+                    └── ModuleRouter.open(moduleID:)
+                            └── PaymentsModule.rootViewController(context:)
+                                    └── resolves PaymentService from DIContainer
+                                    └── returns PaymentViewController
+
+Deep link: superapp://payments?amount=50
+    └── SceneDelegate → ModuleRouter.open(url:)
+            └── same path as above, but ModuleContext carries amount=50
